@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Gia-cốp & Ê-sau</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#bfe6ff;color:#4a3426;font:700 clamp(16px,2.8vmin,26px) "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%}
+#ui{position:fixed;inset:0;pointer-events:none}#ui>*{pointer-events:auto}
+#pn,#hud,#dlg,#toast,#joy,#jump,#act,#bar{position:absolute}
+.btn{border:0;border-radius:2em;padding:.6em 1.2em;margin:.25em;font:inherit;background:#fff;color:inherit;box-shadow:0 .15em 0 #0003;cursor:pointer;min-height:2.8em}
+.btn:active{transform:translateY(2px)}.big{background:#ffd470}
+#bar{top:1vmin;right:1vmin;display:flex;z-index:6}
+#pn{inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:3vh;text-align:center}
+.card{background:#fffd;border-radius:1.6em;padding:1.2em 2em;max-width:94vw;max-height:84vh;overflow:auto}
+h1,h2{margin:.2em 0}.em{font-size:5em}
+#hud{top:1vmin;left:1vmin;background:#fffd;padding:.4em .9em;border-radius:1em;display:none;max-width:60vw}
+#dlg{left:50%;bottom:2vmin;transform:translateX(-50%);width:min(94vw,900px);background:#fffe;border-radius:1.4em;padding:1em 1.4em;display:none;z-index:5}
+#dlg p{margin:.5em 0;font-size:1.2em}#dlg b{padding:.15em .8em;border-radius:1em}
+#toast{top:40%;left:50%;transform:translateX(-50%);font-size:2em;background:#ffd470;padding:.5em 1em;border-radius:1em;display:none}
+#joy{left:4vmin;bottom:4vmin;width:24vmin;height:24vmin;border-radius:50%;background:#fff6;display:none}
+#joy i{position:absolute;left:50%;top:50%;width:10vmin;height:10vmin;margin:-5vmin;border-radius:50%;background:#fffd}
+#jump{right:4vmin;bottom:4vmin;width:16vmin;height:16vmin;border-radius:50%;display:none;font-size:1.6em}
+#act{right:4vmin;bottom:24vmin;display:none}
+#gr{display:grid;gap:1vmin;width:min(90vw,62vh)}
+.cd{padding:0;margin:0;min-height:0;aspect-ratio:1;border-radius:20%;background:#8ccbd8}.cd.on{background:#fff}.cd.ok{background:#bdf0a8}
+.pt{width:min(22vmin,130px);height:min(22vmin,130px);border-radius:50%;border:.25em solid #ffd470;object-fit:cover}
+#sy{background:#fff3cf;border-radius:1em;padding:.4em .8em;margin:.3em 0}
+.cd img{width:100%;height:100%;border-radius:20%;object-fit:cover;pointer-events:none;display:block}
+.cd:not(.on):before{content:"?";color:#fff;font-size:2em}
+#ui>#pn,#ui>#bub{pointer-events:none}.card{pointer-events:auto}
+#bub{position:absolute;top:9vmin;left:50%;transform:translateX(-50%);max-width:min(92vw,820px);background:#fffe;border-radius:1.3em;padding:.6em 1.1em;display:none;font-size:1.1em;box-shadow:0 .2em 0 #0002}
+#bub b{padding:.1em .7em;border-radius:1em;margin-right:.4em}
+</style></head><body>
+<pre id="err" style="display:none;position:fixed;left:0;right:0;bottom:0;max-height:45%;overflow:auto;margin:0;padding:8px 12px;background:#b00020;color:#fff;font:12px/1.4 monospace;z-index:99;white-space:pre-wrap;user-select:text;-webkit-user-select:text;touch-action:pan-y"></pre>
+<script>
+function msg(s){const e=document.getElementById('err');if(e.textContent.indexOf(s)<0)e.textContent+=s+'\n';e.style.display='block'}
+addEventListener('error',e=>msg('⚠ '+e.message+(e.lineno?' (dòng '+e.lineno+':'+e.colno+')':'')));
+addEventListener('unhandledrejection',e=>msg('⚠ '+(e.reason&&e.reason.message||e.reason)));
+</script>
+<canvas id="c"></canvas>
+<div id="ui"><div id="bar"><button class="btn" data-home>🏠</button><button class="btn" data-lang>🌐</button><button class="btn" data-snd>🔊</button></div><div id="pn"></div><div id="bub"></div><div id="hud"></div><div id="dlg"></div><div id="toast"></div><div id="joy"><i></i></div><button id="jump" class="btn">⬆</button><button id="act" class="btn big" data-act>💬 E</button></div>
+
+<!-- Ngôn ngữ / Languages: tách ra thành vi.json và en.json khi chạy qua server -->
+<script type="application/json" id="vi">{"title":"Gia-cốp & Ê-sau","story":"📖 Câu chuyện","quiz":"❓ Đố vui","match":"🃏 Tìm hình giống nhau","lv0":"Dễ","lv1":"Vừa","lv2":"Khó","again":"Chơi lại","moves":"Lượt","score":"Điểm","chap":"Chương","hint":"Đi tới bạn có vòng sáng rồi nhấn E / 💬","next":"Tiếp ▶","done":"Hoàn thành chương!","end":"Bạn đã kể xong câu chuyện! 🎉","isaac":"Isaac","rebekah":"Rebekah","esau":"Ê-sau","jacob":"Gia-cốp","laban":"Laban","rachel":"Ra-chên","leah":"Lê-a","angel":"Thiên sứ","a1":"Hai em bé cùng lúc! Ê-sau và Gia-cốp là món quà của Chúa!","a2":"Ê-sau thích săn bắn, Gia-cốp thích ở nhà. Cả hai đều quý giá.","a3":"Em ơi, đi săn với anh nào!","a4":"Để sau nhé! Em nấu canh cho chúng ta.","b1":"Anh đói quá! Cho anh bát canh đậu lăng đỏ đi!","b2":"Em nên làm gì đây?","b3":"Chia canh cho anh thật tử tế","b4":"Cảm ơn em! Em thật tốt bụng.","b5":"Đổi lấy quyền trưởng nam","b6":"Thôi được... anh đói chẳng nghĩ nổi.","b7":"Hmm... Lòng tốt biết sẻ chia. Vậy có công bằng không?","c1":"Cha già rồi, mắt kém lắm. Lại gần đây con.","c2":"Ôi... giả vờ không bao giờ là cách đúng.","c3":"Khoan... giọng này là của Gia-cốp!","c4":"Lòng con nặng trĩu. Con nên làm gì?","c5":"Xin lỗi và nói thật","c6":"Cảm ơn con đã thành thật. Sự thật làm lòng nhẹ nhõm.","c7":"Chạy trốn","c8":"Chạy trốn không giải quyết được. Dối trá có hậu quả.","d1":"Mệt quá... con gối đầu lên hòn đá này.","d2":"Nhìn kìa! Bậc thang lên trời! Chúa phán: Ta ở cùng con.","d3":"Ôi! Chúa ở cùng con, ngay cả nơi đây!","d4":"Con sẽ không sợ nữa.","e1":"Chào cháu! Ở lại giúp chú chăn cừu nhé.","e2":"Chào anh! Đây là cừu con của em. Dễ thương không?","e3":"Con sẽ làm việc bảy năm vì Ra-chên.","e4":"Chăm chỉ và kiên nhẫn mang lại niềm vui.","f1":"Anh Ê-sau có tha thứ cho con không?","f2":"Em trai! Anh nhớ em lắm!","f3":"Con nên nói gì đây?","f4":"Em xin lỗi anh","f5":"Anh tha thứ hết. Lại đây nào!","f6":"Xin anh nhận đàn cừu em tặng","f7":"Quà em tử tế, nhưng cái ôm còn quý hơn!","f8":"Gia đình là món quà quý nhất!","q":[["👬","rebekah","Hai con trai song sinh của Isaac và Rebekah là ai?","Ê-sau & Gia-cốp","Ca-in & A-bên","Môi-se & A-rôn"],["🍲","esau","Ê-sau đổi gì để lấy bát canh?","Quyền trưởng nam","Cây cung","Con lạc đà"],["💑","isaac","Vợ của Isaac là ai?","Rebekah","Ra-chên","Lê-a"],["🏹","jacob","Người anh em nào thích đi săn?","Ê-sau","Gia-cốp","Laban"],["🪜","angel","Gia-cốp mơ thấy gì?","Bậc thang lên trời","Con cá khổng lồ","Con bê vàng"],["🐑","jacob","Chú của Gia-cốp là ai?","Laban","Isaac","Ê-sau"],["🥣","jacob","Gia-cốp nấu món canh gì?","Canh đậu lăng","Canh cá","Canh nấm"],["💗","jacob","Gia-cốp yêu và muốn cưới ai?","Ra-chên","Lê-a","Rebekah"],["🪨","jacob","Gia-cốp gối đầu lên gì trong hoang mạc?","Một hòn đá","Gối mềm","Con lạc đà"],["🏠","angel","Gia-cốp đặt tên nơi mình nằm mơ là gì?","Bê-tên","Giê-ri-cô","Ai Cập"],["👭","rachel","Chị gái của Ra-chên là ai?","Lê-a","Rebekah","Mi-ri-am"],["📅","laban","Lúc đầu Gia-cốp làm việc mấy năm vì Ra-chên?","Bảy năm","Ba năm","Mười năm"],["🤗","esau","Ê-sau chào Gia-cốp thế nào khi gặp lại?","Bằng một cái ôm","Bằng sự giận dữ","Bỏ chạy"],["✨","angel","Trong giấc mơ, Chúa hứa gì với Gia-cốp?","Ta ở cùng con","Con sẽ cô độc","Con sẽ không đi đâu nữa"],["🌟","jacob","Chúa đặt tên mới cho Gia-cốp là gì?","Y-sơ-ra-ên","Áp-ra-ham","Giô-sép"],["🔢","rachel","Gia-cốp làm việc tổng cộng mấy năm cho Ra-chên và Lê-a?","Mười bốn năm","Bảy năm","Hai mươi mốt năm"],["👴","isaac","Cha của Isaac là ai?","Áp-ra-ham","Nô-ê","Gia-cốp"],["🎁","esau","Gia-cốp gửi gì làm quà cho Ê-sau?","Đàn gia súc","Vương miện vàng","Ngôi nhà mới"]],"ok0":"Đúng rồi, giỏi quá! 🎉","ok1":"Chính xác! Tuyệt vời!","ok2":"Wow, bạn nhớ rất kỹ!","no":"Chưa đúng rồi, thử lại nhé!","rv":"Đáp án đúng là:","hintp":"Gợi ý: đáp án bắt đầu bằng","ask":"Hỏi","qdone":"Xong nhiệm vụ! Hãy nói chuyện với bạn có vòng sáng.","findfirst":"Hãy hoàn thành nhiệm vụ trước nhé!","k0":"Nhặt củi nhóm lửa","k1":"Gom hạt đậu lăng đỏ","k2":"Dẫn cừu về chuồng (lại gần để cừu đi theo)","k3":"Nhảy lên bậc thang, hái sao (Space/⬆)","k4":"Dẫn cừu về chuồng","k5":"Gom quà tặng cho Ê-sau","tap0":"Chào bạn! Bạn làm được mà! 😊","tap1":"Nghĩ kỹ rồi chọn nhé!","tap2":"Mình đang cổ vũ bạn đây! 🎉"}</script>
+<script type="application/json" id="en">{"title":"Jacob & Esau","story":"📖 Story","quiz":"❓ Quiz","match":"🃏 Find the Match","lv0":"Easy","lv1":"Medium","lv2":"Hard","again":"Play again","moves":"Moves","score":"Score","chap":"Chapter","hint":"Walk to a friend with a glowing ring, press E / 💬","next":"Next ▶","done":"Chapter complete!","end":"You finished the story! 🎉","isaac":"Isaac","rebekah":"Rebekah","esau":"Esau","jacob":"Jacob","laban":"Laban","rachel":"Rachel","leah":"Leah","angel":"Angel of God","a1":"Two babies at once! Esau and Jacob are God's gift to us!","a2":"Esau loves hunting, Jacob loves home. Both are precious.","a3":"Brother, come hunting with me!","a4":"Later! I'll cook some stew for us.","b1":"I'm so hungry! Give me that red lentil stew!","b2":"What should I do?","b3":"Share the stew kindly","b4":"Thank you, brother! You're kind.","b5":"Trade it for your birthright","b6":"Fine... I'm too hungry to think.","b7":"Hmm... Kind hearts share freely. Was that fair?","c1":"I am old and cannot see well. Come close, my son.","c2":"Oh dear... pretending is never the right way.","c3":"Wait... that voice sounds like Jacob's!","c4":"My heart feels heavy. What should I do?","c5":"Say sorry and tell the truth","c6":"Thank you for being honest. Truth makes hearts light.","c7":"Run away and hide","c8":"Running away won't fix it. Lies have consequences.","d1":"So tired... I'll rest my head on this stone.","d2":"Look! A stairway to heaven! God says: I am with you.","d3":"Wow! God is with me, even here!","d4":"I won't be afraid anymore.","e1":"Welcome, nephew! Stay and help with my sheep.","e2":"Hello! These are my lambs. Aren't they sweet?","e3":"I will work seven years for Rachel.","e4":"Hard work and patience bring joy.","f1":"Will my brother Esau forgive me?","f2":"Brother! I missed you so much!","f3":"What can I say?","f4":"I'm sorry, brother","f5":"All is forgiven. Come here!","f6":"Please take my gift of sheep","f7":"Your gift is kind, but a hug is better!","f8":"Family is the best gift!","q":[["👬","rebekah","Who were Isaac and Rebekah's twin sons?","Esau & Jacob","Cain & Abel","Moses & Aaron"],["🍲","esau","What did Esau trade for a bowl of stew?","His birthright","His bow","His camel"],["💑","isaac","Who was Isaac's wife?","Rebekah","Rachel","Leah"],["🏹","jacob","Which brother loved hunting?","Esau","Jacob","Laban"],["🪜","angel","What did Jacob dream about?","A stairway to heaven","A giant fish","A golden calf"],["🐑","jacob","Who was Jacob's uncle?","Laban","Isaac","Esau"],["🥣","jacob","What kind of stew did Jacob cook?","Lentil stew","Fish stew","Mushroom stew"],["💗","jacob","Whom did Jacob love and want to marry?","Rachel","Leah","Rebekah"],["🪨","jacob","What did Jacob rest his head on in the desert?","A stone","A soft pillow","A camel"],["🏠","angel","What did Jacob name the place of his dream?","Bethel","Jericho","Egypt"],["👭","rachel","Who was Rachel's older sister?","Leah","Rebekah","Miriam"],["📅","laban","How many years did Jacob first work for Rachel?","Seven","Three","Ten"],["🤗","esau","How did Esau greet Jacob after many years?","With a hug","With anger","He ran away"],["✨","angel","What did God promise Jacob in the dream?","I am with you","You will be alone","You will never travel"],["🌟","jacob","What new name did God give Jacob?","Israel","Abraham","Joseph"],["🔢","rachel","How many years did Jacob work in total for Rachel and Leah?","Fourteen","Seven","Twenty-one"],["👴","isaac","Who was Isaac's father?","Abraham","Noah","Jacob"],["🎁","esau","What did Jacob send to Esau as a gift?","Flocks of animals","A golden crown","A new house"]],"ok0":"That's right, great job! 🎉","ok1":"Correct! Wonderful!","ok2":"Wow, you remember well!","no":"Not quite, try again!","rv":"The right answer is:","hintp":"Hint: the answer starts with","ask":"Ask","qdone":"Quest done! Talk to the friend with the glowing ring.","findfirst":"Finish the quest first!","k0":"Gather firewood","k1":"Collect red lentils","k2":"Lead the sheep to the pen (walk close to them)","k3":"Jump up the stairs, grab the stars (Space/⬆)","k4":"Lead the sheep to the pen","k5":"Collect gifts for Esau","tap0":"Hi there! You can do it! 😊","tap1":"Think carefully, then choose!","tap2":"I'm cheering for you! 🎉"}</script>
+
+<script>
+/*BOOT_START*/function boot(){
+/* ====== Cơ bản / Basics ====== */
+const T=THREE,$=s=>document.querySelector(s);
+const L={vi:JSON.parse($('#vi').textContent),en:JSON.parse($('#en').textContent)};
+let lang='vi',sv={ch:0,best:{}},mute=0,mode='menu',S,P,chars={},sheepArr=[],upd,DG,yaw=0,timer,AC,jx=0,jy=0,ci=0,npcs=[],near,py=0,vy=0,now=0;
+try{lang=localStorage.lang||lang;sv=JSON.parse(localStorage.jc)||sv}catch(e){}
+const t=k=>L[lang][k]||k,save=()=>{try{localStorage.jc=JSON.stringify(sv);localStorage.lang=lang}catch(e){}};
+const touch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window,keys={};
+
+/* Âm thanh (có thể tắt) / Sound */
+function snd(f=660,d=.12,v=.08){if(mute||!AC)return;if(AC.state=='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
+setInterval(()=>snd([262,330,392,440,523][Math.random()*5|0],1.4,.025),1900);
+const arm=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}};addEventListener('pointerdown',arm,{once:true});addEventListener('keydown',arm,{once:true});
+
+/* ====== Nhân vật theo bảng thiết kế / Characters from the design sheet ====== */
+const M=(c,o)=>new T.MeshStandardMaterial({color:c,roughness:.75,...o}),FACE=M('#2b1b14');
+const A=(p,g,c,x=0,y=0,z=0,s)=>{const m=new T.Mesh(g,c.isMaterial?c:M(c));m.position.set(x,y,z);if(s)m.scale.set(...s);p.add(m);return m};
+const Sp=r=>new T.SphereGeometry(r,16,12),Cy=(a,b,h)=>new T.CylinderGeometry(a,b,h,16);
+const staff=(g,x)=>{A(g,Cy(.035,.04,1.7),'#7b5232',x,.9,.08);A(g,new T.TorusGeometry(.1,.03,6,12,Math.PI*1.3),'#7b5232',x-.08,1.78,.08)};
+const SP={ // màu & phụ kiện theo từng nhân vật
+ isaac:{skin:'#f2cba8',robe:'#f1e2c0',belt:'#7b5232',hair:'#f6f6f2',beard:1,base:'#ebe4d2',x:g=>{staff(g,.55);A(g,new T.BoxGeometry(.1,.5,.04),'#7b5232',.1,.52,.4)}},
+ rebekah:{skin:'#f2c9a8',robe:'#cfe8e0',belt:'#e0c27a',hair:'#7a4a35',wrap:'#c9656c',band:'#e0c27a',base:'#d3e6e4'},
+ esau:{skin:'#b9693f',robe:'#a8452c',belt:'#5a3320',hair:'#d9582c',beard:1,base:'#da6a45',x:g=>{A(g,Cy(.31,.34,.45),'#7e3320',0,.9,0);A(g,new T.TorusGeometry(.55,.025,6,16,Math.PI),'#6b3f22',0,.9,-.42).rotation.z=Math.PI/2;A(g,Cy(.008,.008,1.1),'#e8dcc0',0,.9,-.42)}},
+ jacob:{skin:'#f1c4a0',robe:'#8ccbd8',belt:'#7b5232',hair:'#1c1818',base:'#80cfd3',x:g=>{staff(g,.55);A(g,new T.TorusGeometry(.3,.08,8,20),'#f4ecd6',0,1.05,0).rotation.x=Math.PI/2;A(g,new T.BoxGeometry(.12,.35,.05),'#f4ecd6',.1,.85,.33);A(g,Sp(.09),'#9a6a3c',-.36,.65,.1)}},
+ laban:{skin:'#e9b98c',robe:'#c98a35',belt:'#7a4a28',hair:'#33241d',beard:1,wrap:'#d9a640',band:'#8a5a2a',base:'#dbb04e',s:1.08},
+ rachel:{skin:'#f2c9a8',robe:'#f2b8c8',belt:'#f4e8cf',hair:'#1b1620',wrap:'#d96a98',long:1,base:'#f3cdd5'},
+ leah:{skin:'#efc4a2',robe:'#8d8c4a',belt:'#efe3c4',hair:'#6b4a3a',wrap:'#bfa87a',base:'#8f9a5a'},
+ angel:{skin:'#ffe2cc',robe:'#fdf3dc',belt:'#8fd0ff',hair:'#f5d27a',wrap:'#e6f2ff',glow:1,fl:1,base:'#dff0ff',s:1.15,x:g=>{A(g,new T.TorusGeometry(.3,.03,8,24),M('#ffe58a',{emissive:'#ffd84a',emissiveIntensity:1}),0,2.1,0).rotation.x=Math.PI/2;[-1,1].forEach(x=>{A(g,Sp(.5),M('#fffaf0',{emissive:'#fff6d8',emissiveIntensity:.25}),x*.55,1.1,-.2,[.15,1,.6]).rotation.z=x*.5})}}
+};
+function human(s){
+ const g=new T.Group(),u=g.userData,m=c=>s.glow?M(c,{emissive:c,emissiveIntensity:.22}):M(c);
+ A(g,Cy(.55,.6,.1),m(s.base),0,.05,0);            // đế tròn như mô hình
+ A(g,Cy(.27,.45,.95),m(s.robe),0,.6,0);           // áo choàng
+ A(g,Cy(.34,.36,.1),m(s.belt),0,.78,0);           // dây lưng
+ const h=u.h=new T.Group();h.position.y=1.42;g.add(h);
+ A(h,Sp(.4),m(s.skin));A(h,Sp(.42),m(s.hair),0,.07,-.05);
+ if(s.wrap){A(h,Sp(.45),m(s.wrap),0,.13,-.1);if(s.band)A(h,new T.TorusGeometry(.45,.05,8,20),m(s.band),0,.24,-.1).rotation.x=Math.PI/2}
+ if(s.beard)A(h,Sp(.3),m(s.hair),0,-.22,.1,[1.05,.8,.75]);
+ if(s.long)A(h,Cy(.3,.34,.8),m(s.hair),0,-.3,-.2);
+ if(!s.noface){ // mắt, lông mày, má, miệng (3 dạng: cười/buồn/há)
+  u.e=[-1,1].map(x=>A(h,Sp(.055),FACE,x*.14,.04,.36,[1,1.2,.6]));
+  u.b=[-1,1].map(x=>A(h,new T.BoxGeometry(.16,.03,.03),FACE,x*.14,.17,.385));
+  [-1,1].forEach(x=>A(h,Sp(.07),'#ff9aa2',x*.25,-.07,.3,[1,.7,.4]));
+  A(h,Sp(.05),m(s.skin),0,-.02,.39,[1,.9,.8]); // mũi
+  const tg=new T.TorusGeometry(.07,.014,6,12,Math.PI);
+  u.sm=A(h,tg,FACE,0,-.1,.375);u.sm.rotation.z=Math.PI;u.fr=A(h,tg,FACE,0,-.17,.375);u.op=A(h,Sp(.05),'#7a2a2a',0,-.14,.375)}
+ u.arms=[-1,1].map(x=>{const a=new T.Group();a.position.set(x*.36,1.02,0);g.add(a);A(a,Cy(.08,.07,.5),m(s.robe),0,-.25,0);A(a,Sp(.075),m(s.skin),0,-.53,0);return a});
+ Object.assign(u,{cur:[0,0,1,1],tgt:[0,0,1,1],kind:'s',bt:1+Math.random()*3,ph:Math.random()*6,fl:!!s.fl});
+ if(s.x)s.x(g);return g}
+function sheep(){const g=new T.Group(),w='#f7edd8',br='#b98a5e';A(g,Cy(.42,.46,.08),'#efe6d2',0,.04,0);A(g,Sp(.34),w,0,.5,0,[1.2,.95,1]);[[-.25,.7],[.2,.72],[0,.78],[-.35,.45],[.35,.45]].forEach(p=>A(g,Sp(.2),w,p[0],p[1],0));A(g,Sp(.2),br,0,.55,.4,[.9,1,1.1]);[-1,1].forEach(x=>{A(g,Sp(.07),br,x*.2,.6,.36,[1.6,.6,.8]);A(g,Sp(.03),FACE,x*.08,.6,.58);[-1,1].forEach(z=>A(g,Cy(.04,.04,.25),br,x*.2,.2,z*.2))});return g}
+
+/* Biểu cảm theo ngữ cảnh: [lông mày lên, độ nghiêng, mắt, kiểu miệng, cỡ miệng] */
+const EX={happy:[0,0,1,'s',1],kind:[0,.1,.8,'s',.9],surprised:[.08,0,1.3,'o',1],sad:[.02,.45,.85,'f',1],worried:[.04,.35,1,'f',.7],caring:[0,.15,.7,'s',.8],bold:[-.02,-.4,1,'s',1.2],hopeful:[.06,.2,1.1,'s',.9],smart:[.03,-.2,.9,'s',.7],excited:[.07,0,1.3,'o',1.2],sleepy:[-.02,.1,.12,'s',.5],laugh:[.03,0,.12,'o',1.3]};
+const EM={happy:'😊',kind:'😊',surprised:'😮',sad:'😢',worried:'😟',caring:'🥰',bold:'😤',hopeful:'🙏',smart:'🤓',excited:'🤩',sleepy:'😴',laugh:'😂'},EXN=Object.keys(EX);
+const ex=(g,n)=>{const E=EX[n]||EX.happy;g.userData.tgt=[E[0],E[1],E[2],E[4]];g.userData.kind=E[3]};
+function tick(g,dt,now){const u=g.userData;
+ for(let i=0;i<4;i++)u.cur[i]+=(u.tgt[i]-u.cur[i])*Math.min(1,dt*10);
+ const[by,tl,ey,ms]=u.cur;
+ if(u.e){u.bt-=dt;const bl=u.bt<0?.1:1;if(u.bt<-.12)u.bt=2+Math.random()*3; // chớp mắt
+  u.e.forEach(x=>x.scale.y=1.2*Math.min(ey,bl));
+  u.b.forEach((x,i)=>{x.position.y=.17+by;x.rotation.z=(i?-1:1)*tl*.6});
+  u.sm.visible=u.kind=='s';u.fr.visible=u.kind=='f';u.op.visible=u.kind=='o';
+  u.sm.scale.set(ms,ms,1);u.fr.scale.set(ms,ms,1);u.op.scale.set(ms,1.2*ms,.5)}
+ u.h.rotation.z=Math.sin(now*2+u.ph)*.04;
+ u.arms.forEach((a,i)=>a.rotation.z=(i?1:-1)*(.15+Math.sin(now*2+u.ph)*.04));
+ if(u.talk)u.arms[1].rotation.z=.9+Math.sin(now*7)*.25;  // vẫy tay khi nói
+ if(u.fl)g.position.y=.7+Math.sin(now*2+u.ph)*.15}      // thiên sứ lơ lửng
+
+/* ====== Cảnh 3D / Scenes ====== */
+const mk=n=>{const c=human(SP[n]);if(SP[n].s)c.scale.setScalar(SP[n].s);S.add(c);chars[n]=c;ex(c,'happy');return c};
+const face=c=>c.rotation.y=Math.atan2(cam.position.x-c.position.x,cam.position.z-c.position.z);
+function scene(sky,gr){S=new T.Scene();S.background=new T.Color(sky);S.fog=new T.Fog(sky,20,50);S.add(new T.HemisphereLight('#ffffff','#a8c890',1.1));const d=new T.DirectionalLight('#fff4d8',.7);d.position.set(5,10,7);S.add(d);A(S,new T.CircleGeometry(30,40),gr).rotation.x=-Math.PI/2;chars={};sheepArr=[]}
+function deco(){for(let i=0;i<16;i++){const a=i*2.4,r=11+i%4*1.5,x=Math.sin(a)*r,z=Math.cos(a)*r;
+ if(i%4==3)A(S,new T.ConeGeometry(1,1.5,6),'#efdcae',x,.75,z);
+ else{A(S,Cy(.12,.16,1),'#8a5a35',x,.5,z);A(S,Sp(.9),i%2?'#7cc65a':'#5fb84e',x,1.5,z)}}}
+const R=new T.WebGLRenderer({canvas:$('#c'),antialias:true}),cam=new T.PerspectiveCamera(50,1,.1,100);
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+const rs=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',rs);rs();
+
+/* Nền menu: các nhân vật xoay vòng và đổi biểu cảm */
+const NAMES=['isaac','rebekah','esau','jacob','laban','rachel','leah','angel'];let emT=0;
+function menu3d(){scene('#bfe6ff','#b9e08a');deco();NAMES.forEach(mk);
+ upd=dt=>{NAMES.forEach((n,i)=>{const a=now*.18+i*6.283/8,c=chars[n];c.position.set(Math.sin(a)*4,0,Math.cos(a)*4-1);face(c)});
+  cam.position.set(0,2.6,Math.max(9,7.5/Math.min(1,cam.aspect)));cam.lookAt(0,1.3,0);
+  if((emT-=dt)<0){emT=2.2;NAMES.forEach(n=>ex(chars[n],EXN[Math.random()*EXN.length|0]))}}}
+
+/* ====== STORY MODE: 6 chương (Sáng thế ký 25–33). Dòng thoại: [nhân vật, biểu cảm, khóa, lựa chọn?] ====== */
+const CH=[
+{sky:'#bfe6ff',gr:'#b9e08a',n:[['rebekah',-2.5,-3],['isaac',2.5,-3.5],['esau',-5,-6]],sh:[[5,-1]],l:[['rebekah','happy','a1'],['isaac','caring','a2'],['esau','excited','a3'],['jacob','kind','a4']]},
+{sky:'#ffe3bf',gr:'#e6cf8e',n:[['esau',0,-3.5]],l:[['esau','sad','b1'],['jacob','smart','b2',[['b3','esau','happy','b4'],['b5','esau','worried','b6']]],['jacob','worried','b7']]},
+{sky:'#d8ecff',gr:'#c2dc9a',n:[['isaac',0,-4],['rebekah',-3.5,-3]],l:[['isaac','sad','c1'],['rebekah','worried','c2'],['isaac','surprised','c3'],['jacob','worried','c4',[['c5','isaac','caring','c6'],['c7','isaac','sad','c8']]]]},
+{sky:'#2b2f6b',gr:'#5a5f9a',n:[['angel',0,-5]],st:1,l:[['jacob','sleepy','d1'],['angel','','d2'],['jacob','surprised','d3'],['jacob','hopeful','d4']]},
+{sky:'#ffe9c4',gr:'#dcc58a',n:[['laban',-3,-4],['rachel',2.5,-3.5],['leah',5.5,-5]],sh:[[1,-2],[4.5,-1.5],[6,-2]],l:[['laban','happy','e1'],['rachel','happy','e2'],['jacob','hopeful','e3'],['leah','caring','e4']]},
+{sky:'#bfe6ff',gr:'#b9e08a',n:[['esau',0,-4]],sh:[[-4,-1],[-5.5,-2],[4,-1]],l:[['jacob','worried','f1'],['esau','excited','f2'],['jacob','hopeful','f3',[['f4','esau','happy','f5'],['f6','esau','laugh','f7']]],['esau','laugh','f8']]}];
+
+/* Nhiệm vụ mỗi chương (phải hoàn thành mới nói chuyện được): c = thu thập (st = trên bậc thang, cần nhảy), h = dẫn cừu về chuồng */
+const QS=[{t:'c',n:3,c:'#a0643a'},{t:'c',n:5,c:'#d9452c'},{t:'h',n:3,pen:[-8,0]},{t:'c',n:5,c:'#ffd84a',st:1},{t:'h',n:4,pen:[-8,1]},{t:'c',n:4,c:'#ff7ab0'}],SK=[1,3,5,7,8];
+let items=[],hs=[],qn=0,qk=0,pen,rings=[],lk=0,tm,PL=[];   // lk: khóa trong lúc chuyển chương (chống bấm lặp)
+const gh=()=>PL.reduce((m,q)=>P.position.x>q[0]&&P.position.x<q[1]&&P.position.z>q[2]&&P.position.z<q[3]&&q[4]-py<=.8?Math.max(m,q[4]):m,0);  // độ cao nền (bậc thang)
+function setupQ(i){const Q=QS[i];items=[];hs=[];qn=0;qk=0;pen=null;
+ if(Q.t=='c')for(let k=0;k<Q.n;k++){const a=k*2.1+i,r=3+k%3*2.2,sk=SK[k],y=Q.st?1.2+sk*.55:.6,m=A(S,new T.OctahedronGeometry(.3),M(Q.c,{emissive:Q.c,emissiveIntensity:.6}),Q.st?0:Math.sin(a)*r,y,Q.st?-7-sk:Math.cos(a)*r+2);m.userData.y0=y;items.push(m)}
+ else{pen=Q.pen;A(S,new T.RingGeometry(1.5,1.8,24),'#c98a35',pen[0],.03,pen[1]).rotation.x=-Math.PI/2;
+  for(let k=0;k<8;k++)A(S,Cy(.06,.06,.7),'#8a5a35',pen[0]+Math.cos(k*.785)*1.75,.35,pen[1]+Math.sin(k*.785)*1.75);
+  for(let k=0;k<Q.n;k++){const w=sheep();w.position.set(3+k*1.6,0,3+k%2*2.5);S.add(w);sheepArr.push(w);hs.push(w)}}}
+function got(){qn++;snd(990,.2);hud();if(qn>=QS[ci].n){qk=1;rings.forEach(r=>r.material.color.set('#ffd84a'));toast('✔ '+t('qdone'));snd(1200,.5)}}
+function questUpd(dt){if(qk)return;
+ items.slice().forEach(it=>{it.rotation.y+=dt*2;it.position.y=it.userData.y0+Math.sin(now*3)*.12;
+  if(Math.hypot(P.position.x-it.position.x,P.position.z-it.position.z)<1.1&&Math.abs(py+.9-it.position.y)<1.3){S.remove(it);items.splice(items.indexOf(it),1);got()}});
+ hs.forEach(w=>{const u=w.userData;if(u.in)return;const dx=P.position.x-w.position.x,dz=P.position.z-w.position.z,d=Math.hypot(dx,dz)||1;
+  if(d<2.2)u.f=1;if(u.f&&d>1.4){w.position.x+=dx/d*3.4*dt;w.position.z+=dz/d*3.4*dt;w.rotation.y=Math.atan2(dx,dz)}
+  if(Math.hypot(w.position.x-pen[0],w.position.z-pen[1])<1.5){u.in=1;got()}})}
+function load(i){ci=i;const C=CH[i];scene(C.sky,C.gr);deco();
+ PL=[];rings=[];if(C.st)for(let k=0;k<9;k++){A(S,new T.BoxGeometry(2.4,.25,1),'#fff2b8',0,.4+k*.55,-7-k);PL.push([-1.2,1.2,-7.5-k,-6.5-k,.525+k*.55])}   // bậc thang lên trời
+ (C.sh||[]).forEach(p=>{const s=sheep();s.position.set(p[0],0,p[1]);S.add(s);sheepArr.push(s)});
+ npcs=C.n.map(([n,x,z])=>{const c=mk(n);c.position.set(x,0,z);const r=A(c,new T.RingGeometry(.7,.85,24),'#bdbdbd',0,.11,0);r.rotation.x=-Math.PI/2;rings.push(r);return c});
+ P=mk('jacob');P.position.set(0,0,6);py=vy=0;yaw=0;lk=0;setupQ(i);hud();upd=storyUpd;
+ if(touch)$('#joy').style.display=$('#jump').style.display='block'}
+const hud=()=>{const h=$('#hud');h.style.display='block';h.textContent=`${t('chap')} ${ci+1}/${CH.length} · `+(qk?t('hint'):`${t('k'+ci)}: ${qn}/${QS[ci].n}`)};
+function storyUpd(dt){
+ if(DG){const p=DG.f.position;cam.position.lerp(new T.Vector3(p.x,p.y+1.7,p.z+4),.08);cam.lookAt(p.x,p.y+1.3,p.z);Object.values(chars).forEach(face);return}
+ const k=x=>keys[x]|0;let ix=(k('d')|k('arrowright'))-(k('a')|k('arrowleft'))+jx,iz=(k('w')|k('arrowup'))-(k('s')|k('arrowdown'))-jy;
+ const m=Math.hypot(ix,iz);if(m>1){ix/=m;iz/=m}
+ const sn=Math.sin(yaw),cs=Math.cos(yaw),vx=ix*cs-iz*sn,vz=-ix*sn-iz*cs;
+ P.position.x+=vx*4*dt;P.position.z+=vz*4*dt;const r=Math.hypot(P.position.x,P.position.z);if(r>16){P.position.x*=16/r;P.position.z*=16/r}
+ npcs.forEach(n=>{const dx=P.position.x-n.position.x,dz=P.position.z-n.position.z,d=Math.hypot(dx,dz)||1;if(d<1){P.position.x=n.position.x+dx/d;P.position.z=n.position.z+dz/d}});
+ if(m>.1)P.rotation.y=Math.atan2(vx,vz);
+ const g0=gh();if(keys[' ']&&py<=g0+.01)vy=6.5;vy-=18*dt;py=Math.max(g0,py+vy*dt);if(py==g0&&vy<0)vy=0;      // nhảy (Space / nút ⬆)
+ P.position.y=py+(m>.1&&py==g0?Math.abs(Math.sin(now*10))*.06:0);questUpd(dt);
+ near=npcs.find(n=>Math.hypot(P.position.x-n.position.x,P.position.z-n.position.z)<3);$('#act').style.display=near&&qk&&!lk?'block':'none';
+ npcs.forEach(n=>n.rotation.y=Math.atan2(P.position.x-n.position.x,P.position.z-n.position.z));
+ cam.position.set(P.position.x+Math.sin(yaw)*7,5.5+py,P.position.z+Math.cos(yaw)*7);cam.lookAt(P.position.x,1+py,P.position.z)}
+function interact(){if(mode=='story'&&!DG&&near&&!lk){if(!qk)return toast(t('findfirst'));DG={L:CH[ci].l.map(l=>l.slice()),i:0};$('#dlg').style.display='block';$('#act').style.display='none';say()}}
+function say(){const l=DG.L[DG.i];Object.values(chars).forEach(x=>x.userData.talk=0);
+ if(!l){DG=null;$('#dlg').style.display='none';snd(880,.4);sv.ch=ci+1;save();lk=1;const last=ci+1>=CH.length;toast(last?t('end'):'⭐ '+t('done'));
+  clearTimeout(tm);tm=setTimeout(()=>{lk=0;if(mode=='story')last?go('menu'):load(ci+1)},1600);return}
+ const[w,e,k,o]=l,c=chars[w];if(!c){DG=null;$('#dlg').style.display='none';return}c.userData.talk=1;ex(c,e);DG.f=c;
+ $('#dlg').innerHTML=`<b style="background:${SP[w].base}">${t(w)} ${EM[e]||''}</b><p>${t(k)}</p>`+(o?o.map((x,j)=>`<button class="btn big" data-o=${j}>${t(x[0])}</button>`).join(''):`<button class="btn big" data-n>${t('next')}</button>`)}
+function toast(s){const e=$('#toast');e.textContent=s;e.style.display='block';setTimeout(()=>e.style.display='none',1500)}
+
+/* ====== Ảnh chân dung 3D thật (render từ chính mô hình nhân vật): 8 nhân vật x 4 biểu cảm + cừu = 33 ảnh ====== */
+let PORT=null;
+function portraits(){if(PORT)return PORT;PORT=[];
+ const pr=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}),sc=new T.Scene(),pc=new T.PerspectiveCamera(28,1,.1,50),dl=new T.DirectionalLight('#fff4d8',.7);
+ pr.setPixelRatio(1);pr.setSize(128,128);dl.position.set(2,4,5);sc.add(dl);sc.add(new T.HemisphereLight('#ffffff','#b8c8a0',1.2));
+ const shot=(g,hy,bg,z)=>{sc.background=new T.Color(bg);sc.add(g);pc.position.set(0,hy+.05,z);pc.lookAt(0,hy-.08,0);pr.render(sc,pc);PORT.push(pr.domElement.toDataURL('image/jpeg',.85));sc.remove(g)};
+ const hm=NAMES.map(n=>{const g=human(SP[n]);g.scale.setScalar(SP[n].s||1);return g});
+ const rd=e=>hm.forEach((g,i)=>{const E=EX[e],u=g.userData,s=SP[NAMES[i]].s||1;u.cur=[E[0],E[1],E[2],E[4]];u.tgt=u.cur.slice();u.kind=E[3];tick(g,0,0);shot(g,g.position.y+1.42*s,SP[NAMES[i]].base,2.6*s)});
+ rd('happy');shot(sheep(),.55,'#d8ecc4',2.2);['surprised','sad','laugh'].forEach(rd);
+ pr.dispose();pr.forceContextLoss&&pr.forceContextLoss();return PORT}
+
+function panel(h){const p=$('#pn');p.style.display='flex';p.innerHTML='<div class="card">'+h+'</div>'}
+
+/* ====== QUIZ MODE: mỗi câu có BỐI CẢNH 3D riêng; nhân vật liên quan đứng trong cảnh, hỏi người chơi bằng bong bóng thoại,
+   phản ứng theo câu trả lời, và người chơi có thể CHẠM vào nhân vật (asker = gợi ý, người khác = lời cổ vũ) ====== */
+const QT={camp:['#bfe6ff','#b9e08a'],stew:['#ffd9a8','#d9b97a'],hunt:['#a9d9a0','#6fae5a'],stairs:['#1d2358','#4a4f8c'],desert:['#ffd89a','#e6c07a'],farm:['#cfe9ff','#a8d878'],well:['#ffe3c0','#e0c98a'],meet:['#d6efff','#b9e08a'],river:['#222a5c','#3b4c7a']};
+/* bối cảnh[:nhân vật thêm] cho 18 câu (nhân vật đầu tiên = người hỏi, lấy từ dữ liệu câu hỏi) */
+const QB='camp:isaac,stew:jacob,camp,hunt,stairs,farm,stew,well,desert,stairs,well,farm,meet:jacob,stairs:jacob,river,farm:laban,camp,meet'.split(',');
+const tree=(x,z,k=1)=>{A(S,Cy(.12*k,.16*k,k),'#8a5a35',x,.5*k,z);A(S,Sp(.9*k),'#5fb84e',x,1.5*k,z)},tent=(x,z,c)=>A(S,new T.ConeGeometry(1.1,1.6,6),c,x,.8,z),
+ fire=(x,z)=>{A(S,Cy(.4,.45,.1),'#777',x,.05,z);A(S,new T.ConeGeometry(.25,.7,6),M('#ff8a2a',{emissive:'#ff6a00',emissiveIntensity:.9}),x,.45,z)},
+ pot=(x,z)=>{fire(x-.8,z+.2);A(S,Cy(.55,.45,.5),'#3a3a3a',x,.7,z);A(S,Cy(.5,.5,.02),M('#c0392b',{emissive:'#8a1a10',emissiveIntensity:.3}),x,.96,z)},
+ well=(x,z)=>{A(S,Cy(.7,.75,.7),'#aaa59a',x,.35,z);A(S,Cy(.55,.55,.05),'#3c78c8',x,.7,z);[-1,1].forEach(k=>A(S,Cy(.05,.05,1.4),'#8a5a35',x+k*.7,1.1,z));A(S,new T.ConeGeometry(1,.5,4),'#b5651d',x,1.9,z)},
+ dune=(x,z,r)=>A(S,Sp(r),'#e9cd8c',x,0,z,[2,.45,1.4]),sh=(x,z)=>{const w=sheep();w.position.set(x,0,z);S.add(w);sheepArr.push(w)};
+function camel(x,z){const g=new T.Group(),c='#c9965a';A(g,Sp(.5),c,0,1,0,[1.7,.9,.8]);A(g,Sp(.22),c,0,1.55,.1);A(g,Cy(.12,.16,.8),c,.75,1.3,0).rotation.z=-.5;A(g,Sp(.2),c,1.05,1.65,0,[1.4,.8,.8]);[[-.5,.25],[.5,.25],[-.5,-.25],[.5,-.25]].forEach(q=>A(g,Cy(.08,.08,.8),c,q[0],.4,q[1]));g.position.set(x,0,z);S.add(g)}
+let QX,H,cast=[],bn=0,shake=0,fx=[],qid=0;   // qid: phiên quiz hiện tại (hủy các bộ đếm giờ cũ khi thoát)
+const RC=new T.Raycaster(),mv=new T.Vector2();
+function qbg(ty){const[sky,gr]=QT[ty];scene(sky,gr);
+ if(ty=='stairs'||ty=='river'){for(let i=0;i<40;i++)A(S,Sp(.12),M('#fff',{emissive:'#fff',fog:false}),i*37%30-15,5+i%6*2,-12-i%5*3);A(S,Sp(.9),M('#fff6c8',{emissive:'#fff6c8',fog:false}),-8,9,-18)}else deco();
+ if(ty=='camp'){tent(-4,-3,'#efdcae');tent(4.5,-4,'#e8c9a0');fire(2.4,-2)}                 // lều + lửa trại
+ if(ty=='stew'){pot(0,-2.6);tent(-5,-5,'#efdcae')}                                          // nồi canh đậu lăng
+ if(ty=='hunt')for(let i=0;i<14;i++)tree(Math.sin(i*1.9)*7,-2-i%5*1.5,1.2);                 // rừng săn bắn
+ if(ty=='stairs')for(let k=0;k<9;k++)A(S,new T.BoxGeometry(2.4,.25,1),M('#fff2b8',{emissive:'#fff2b8',emissiveIntensity:.5}),0,.4+k*.55,-4-k);   // bậc thang phát sáng + sao + trăng
+ if(ty=='desert'){[-6,5,0].forEach((x,k)=>dune(x,-6-k*2,3));A(S,new T.DodecahedronGeometry(.8),'#8f8a80',0,.5,-2.4);camel(4,-3)}   // hoang mạc, hòn đá, lạc đà
+ if(ty=='farm'){for(let k=0;k<10;k++)A(S,Cy(.06,.06,.8),'#8a5a35',-6+k*1.3,.4,-4);A(S,new T.BoxGeometry(12,.08,.08),'#8a5a35',0,.6,-4);tent(5,-6,'#e8c9a0');sh(-3.5,-2);sh(3.5,-2.5);sh(0,-3)}   // trại cừu của Laban
+ if(ty=='well'){well(0,-3);sh(-3,-2);sh(3.2,-2.4)}                                          // giếng nước
+ if(ty=='meet'){sh(-4,-3);sh(-2.5,-4);sh(3,-3.5);sh(4.5,-2.5);[[-1,-3,'#e0568c'],[1,-3.4,'#4a90e2'],[0,-2.4,'#f5c542']].forEach(g=>A(S,new T.BoxGeometry(.6,.6,.6),g[2],g[0],.3,g[1]));tent(-6,-7,'#efdcae')}   // quà tặng + đàn gia súc
+ if(ty=='river')A(S,new T.PlaneGeometry(40,4),M('#4a7bd6',{transparent:true,opacity:.85}),0,.03,-3.5).rotation.x=-Math.PI/2}   // bờ sông ban đêm
+function qscene(i,w){const[ty,...more]=QB[i].split(':');qbg(ty);cast=[w,...more].map(mk);const X=cast.length>1?[-1.4,1.4]:[0];cast.forEach((c,k)=>c.position.set(X[k],0,0));H=cast[0];fx=[];bn=shake=0;
+ upd=dt=>{bn=Math.max(0,bn-dt);shake=Math.max(0,shake-dt);
+  cast.forEach((c,k)=>{if(!c.userData.fl)c.position.y=Math.abs(Math.sin(bn*9+k))*Math.min(1,bn)*.5;face(c);c.rotation.y+=Math.sin(now*22)*.3*Math.min(1,shake)});   // nhảy mừng / lắc đầu
+  cam.position.set(0,1.7,Math.max(6,5/Math.min(1,cam.aspect)));cam.lookAt(0,.4,0);
+  fx=fx.filter(f=>{f.t-=dt;f.m.position.x+=f.vx*dt;f.m.position.y+=f.vy*dt;f.vy-=6*dt;f.m.rotation.y+=dt*5;if(f.t<=0){S.remove(f.m);return false}return true})}}
+function pick(e){const r=cv.getBoundingClientRect();mv.x=(e.clientX-r.left)/r.width*2-1;mv.y=-((e.clientY-r.top)/r.height)*2+1;RC.setFromCamera(mv,cam);
+ const h=RC.intersectObjects(cast,true)[0];if(!h)return;let o=h.object;while(o&&!cast.includes(o))o=o.parent;return o}
+function burst(){for(let k=0;k<16;k++){const m=A(S,new T.OctahedronGeometry(.12),M('#ffd84a',{emissive:'#ffd84a',emissiveIntensity:.8}),H.position.x,2.2,.5);fx.push({m,vx:(Math.random()-.5)*4,vy:2+Math.random()*3,t:1.6})}}   // pháo sao khi đúng
+function qz(lv){
+ if(lv==null)return panel(`<h2>${t('quiz')}</h2>`+[0,1,2].map(i=>`<button class="btn big" data-q=${i}>${t('lv'+i)} ${'⭐'.repeat(sv.best['q'+i]||0)}</button>`).join(''));
+ const Q=L[lang].q.slice(lv*6,lv*6+6);let i=0,sc=0;$('#bub').style.display='block';const my=++qid,later=(f,ms)=>setTimeout(()=>{if(qid==my)f()},ms);
+ const talk=(n,m,e)=>{const c=chars[n];$('#bub').innerHTML=`<b style="background:${SP[n].base}">${t(n)}</b>${m}`;if(c){ex(c,e);c.userData.talk=1;setTimeout(()=>c.userData.talk=0,1400)}};   // nhân vật nói trong bong bóng thoại
+ (function show(){
+  if(i>=Q.length){const st=1+Math.round(2*sc/Q.length);sv.best['q'+lv]=Math.max(sv.best['q'+lv]||0,st);save();bn=2;burst();cast.forEach(c=>ex(c,'laugh'));$('#bub').style.display='none';
+   return panel(`<h2>${'⭐'.repeat(st)}</h2><p>${sc}/${Q.length}</p><button class="btn big" data-q=${lv}>${t('again')}</button>`)}
+  const[em,w,q,...o]=Q[i],opts=o.map((x,j)=>[x,j==0]).sort(()=>Math.random()-.5);let tr=0,lq=0;
+  qscene(lv*6+i,w);const others=()=>cast.filter(c=>c!==H);
+  panel(`<div>${i+1}/${Q.length} · ⭐ ${sc}</div>`+opts.map((x,j)=>`<button class="btn" data-a=${j}>${x[0]}</button>`).join('')+`<br><button class="btn" id="hn">💡 ${t('ask')} ${t(w)}</button>`);
+  talk(w,`${em} ${q}`,'smart');
+  const hint=()=>talk(w,t('hintp')+' "'+o[0][0]+'"','smart');
+  QX=ev=>{const c=pick(ev);if(!c)return;snd(600+Math.random()*300,.15);if(c===H)hint();else talk(Object.keys(chars).find(k=>chars[k]===c),t('tap'+(Math.random()*3|0)),'laugh')};   // chạm nhân vật
+  $('#hn').onclick=hint;
+  $('#pn').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(lq)return;const ok=opts[b.dataset.a][1];snd(ok?880:220,.3);
+   if(ok){lq=1;b.style.background='#9be08a';sc+=tr?.5:1;bn=1.3;burst();cast.forEach(c=>ex(c,'excited'));const r=Math.random()*3|0;talk(w,t('ok'+r),'excited');
+    others().forEach(c=>later(()=>talk(Object.keys(chars).find(k=>chars[k]===c),t('ok'+(r+1)%3),'laugh'),900));later(()=>{i++;show()},1900)}
+   else{b.style.background='#ffb3a8';b.disabled=true;shake=1;cast.forEach(c=>ex(c,'worried'));
+    if(tr++){lq=1;talk(w,t('rv')+' '+o[0],'caring');later(()=>{i++;show()},2200)}else talk(w,t('no'),'worried')}})})()}
+
+/* ====== FIND THE MATCH: thẻ là ảnh nhân vật 3D thật (4x4, 6x6, 8x8) ====== */
+function mt(n){
+ if(!n)return panel(`<h2>${t('match')}</h2>`+[4,6,8].map(x=>`<button class="btn big" data-m=${x}>${x}×${x} ${'⭐'.repeat(sv.best['m'+x]||0)}</button>`).join(''));
+ portraits();const E=[...Array(n*n/2).keys()],D=[...E,...E].sort(()=>Math.random()-.5);let a=null,lock=0,mv=0,ok=0,sec=0;
+ panel(`<div>${t('moves')}: <b id="mv">0</b> · ⏱ <b id="ms">0</b>s</div><div id="gr" style="grid-template-columns:repeat(${n},1fr);font-size:${34/n}vmin">${D.map((x,i)=>`<button class="btn cd" data-i=${i}></button>`).join('')}</div>`);
+ timer=setInterval(()=>$('#ms').textContent=++sec,1000);
+ $('#gr').onclick=e=>{const b=e.target.closest('.cd');if(!b||lock||b.classList.contains('on'))return;b.innerHTML=`<img src="${PORT[D[b.dataset.i]]}">`;b.classList.add('on');snd(520);
+  if(!a){a=b;return}mv++;$('#mv').textContent=mv;
+  if(D[a.dataset.i]==D[b.dataset.i]){a.classList.add('ok');b.classList.add('ok');a=null;snd(880,.25);if(++ok==E.length)win()}
+  else{lock=1;const c=a;a=null;setTimeout(()=>{[b,c].forEach(x=>{x.innerHTML='';x.classList.remove('on')});lock=0},700)}};
+ function win(){clearInterval(timer);const p=E.length,st=mv<=p*1.6?3:mv<=p*2.5?2:1;sv.best['m'+n]=Math.max(sv.best['m'+n]||0,st);save();
+  panel(`<h2>${'⭐'.repeat(st)}</h2><p>${t('moves')}: ${mv} · ⏱ ${sec}s · 🏆 ${t('score')}: ${Math.max(0,p*100-mv*10-sec)}</p><button class="btn big" data-m=${n}>${t('again')}</button>`)}}
+
+/* ====== Điều hướng & điều khiển / Navigation & controls ====== */
+function go(m){mode=m;clearInterval(timer);clearTimeout(tm);lk=0;DG=null;QX=null;qid++;['#dlg','#act','#hud','#joy','#jump','#pn','#bub'].forEach(s=>$(s).style.display='none');
+ if(m=='story')return load(sv.ch>=CH.length?0:sv.ch);
+ menu3d();if(m=='menu')panel(`<h1>${t('title')}</h1>`+['story','quiz','match'].map(x=>`<button class="btn big" data-go=${x}>${t(x)}</button>`).join(''));
+ if(m=='quiz')qz();if(m=='match')mt()}
+$('#ui').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;snd(700);const d=b.dataset;
+ if(d.go)go(d.go);else if(d.home!=null)go('menu');
+ else if(d.lang!=null){lang=lang=='vi'?'en':'vi';save();if(mode=='story'){hud();DG&&say()}else go('menu')}
+ else if(d.snd!=null){mute^=1;b.textContent=mute?'🔇':'🔊'}
+ else if(d.q!=null)qz(+d.q);else if(d.m!=null)mt(+d.m);
+ else if(d.n!=null){if(DG){DG.i++;say()}}
+ else if(d.o!=null){if(!DG)return;const o=DG.L[DG.i][3][+d.o];DG.L.splice(DG.i+1,0,o.slice(1));DG.i++;say()}   // lựa chọn → phản hồi
+ else if(d.act!=null)interact()});
+const kk=e=>(e.key||'').toLowerCase();
+addEventListener('keydown',e=>{const k=kk(e);keys[k]=1;if(k=='e')interact();if(k==' ')e.preventDefault()});
+addEventListener('keyup',e=>keys[kk(e)]=0);
+let lx=0;const cv=$('#c');cv.onpointerdown=e=>lx=e.clientX;cv.onpointermove=e=>{if(e.buttons&&mode=='story'&&!DG){yaw-=(e.clientX-lx)*.006;lx=e.clientX}};  // vuốt/kéo để xoay camera
+const J=$('#joy'),K=J.firstChild;   // joystick ảo
+function jm(e){const r=J.getBoundingClientRect(),Rd=r.width/2,dx=e.clientX-r.left-Rd,dy=e.clientY-r.top-Rd,d=Math.hypot(dx,dy)||1,s=Math.min(1,d/Rd);jx=dx/d*s;jy=dy/d*s;K.style.transform=`translate(${jx*Rd*.6}px,${jy*Rd*.6}px)`}
+J.onpointerdown=e=>{J.setPointerCapture(e.pointerId);jm(e)};J.onpointermove=e=>{if(e.buttons)jm(e)};J.onpointerup=J.onpointercancel=()=>{jx=jy=0;K.style.transform=''};
+$('#jump').onpointerdown=()=>keys[' ']=1;$('#jump').onpointerup=()=>keys[' ']=0;
+
+go('menu'); // phải tạo cảnh (biến S) TRƯỚC khi vòng lặp render chạy lần đầu
+cv.addEventListener('click',e=>{if(mode=='quiz'&&QX)QX(e)});   // chạm vào nhân vật 3D trong quiz
+let last=performance.now();
+(function loop(){requestAnimationFrame(loop);const n=performance.now(),dt=Math.min(.05,(n-last)/1e3);last=n;now+=dt;
+ upd&&upd(dt);Object.values(chars).forEach(c=>tick(c,dt,now));sheepArr.forEach((s,i)=>s.position.y=Math.abs(Math.sin(now*2.5+i*2))*.07);S&&R.render(S,cam)})();
+}/*BOOT_END*/
+/* Tải Three.js: cdnjs trước, jsdelivr dự phòng; báo lỗi rõ ràng nếu cả hai đều thất bại */
+function ld(u,ok,bad){const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=bad;document.head.appendChild(s)}
+ld('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',boot,()=>ld('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',boot,()=>msg('⚠ Không tải được Three.js. Hãy kiểm tra kết nối Internet (cần mạng ở lần mở đầu tiên) rồi tải lại trang.')));
+</script></body></html>
